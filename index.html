@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Cartas a Autores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 3px solid #4682B4;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4682B4;
+            box-shadow: 0 0 5px rgba(70, 130, 180, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #4682B4 0%, #87CEEB 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(70, 130, 180, 0.3);
+        }
+
+        .letter-section {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 5px;
+            border-left: 5px solid #4682B4;
+        }
+
+        .letter-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .letter-content {
+            background: white;
+            padding: 40px;
+            border-radius: 5px;
+            line-height: 1.5;
+            color: #000;
+            font-size: 12px;
+            font-family: Arial, sans-serif;
+            min-height: 900px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .letter-content.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .button-group button {
+            flex: 1;
+            margin: 0;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-print {
+            background: #28a745;
+        }
+
+        .btn-print:hover {
+            background: #218838;
+        }
+
+        @media print {
+            * {
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                background: white;
+                font-family: Arial, sans-serif;
+                font-size: 12pt;
+                line-height: 1.5;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+                box-shadow: none;
+                background: white;
+                max-width: 100%;
+                padding: 0.75in;
+                margin: 0;
+                width: 100%;
+            }
+
+            .form-section {
+                display: none;
+            }
+
+            .button-group {
+                display: none;
+            }
+
+            .letter-section {
+                border: none;
+                background: white;
+                padding: 0;
+            }
+
+            .letter-section h2 {
+                display: none;
+            }
+
+            .letter-content {
+                background: white;
+                padding: 0;
+                border: none;
+                font-family: Arial, sans-serif;
+                font-size: 12pt;
+                line-height: 1.5;
+                min-height: auto;
+                color: black;
+            }
+
+            @page {
+                size: A4;
+                margin: 0.75in;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Formulario -->
+        <div class="form-section">
+            <h2>Datos de la Carta</h2>
+            
+            <div class="form-group">
+                <label for="nombreAutor">Nombre del Autor:</label>
+                <input type="text" id="nombreAutor" placeholder="Ej: Gabriel García Márquez">
+            </div>
+
+            <div class="form-group">
+                <label for="ciudad">Ciudad/País:</label>
+                <input type="text" id="ciudad" placeholder="Ej: Madrid, España">
+            </div>
+
+            <div class="form-group">
+                <label for="tuNombre">Tu Nombre:</label>
+                <input type="text" id="tuNombre" placeholder="Ej: Juan Pérez">
+            </div>
+
+            <div class="form-group">
+                <label for="profesion">Tu Profesión/Ocupación:</label>
+                <input type="text" id="profesion" placeholder="Ej: Estudiante, Profesor, Lector">
+            </div>
+
+            <div class="form-group">
+                <label for="libroCarta">Nombre del Libro sobre el que se Dedica la Carta:</label>
+                <input type="text" id="libroCarta" placeholder="Ej: Cien años de soledad">
+            </div>
+
+            <div class="form-group">
+                <label for="aspectoDestacado">Aspecto que Más te Destaca:</label>
+                <textarea id="aspectoDestacado" placeholder="Ej: El modo en que retrata la realidad mágica..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="motivo">Motivo de la Carta:</label>
+                <select id="motivo">
+                    <option value="">-- Selecciona un motivo --</option>
+                    <option value="admiracion">Admiración por su obra</option>
+                    <option value="recomendacion">Recomendación de lectura</option>
+                    <option value="pregunta">Pregunta sobre su escritura</option>
+                    <option value="impacto">Impacto de su obra en mi vida</option>
+                    <option value="felicitacion">Felicitación</option>
+                    <option value="critica">Crítica constructiva</option>
+                    <option value="colaboracion">Solicitud de colaboración</option>
+                    <option value="agradecimiento">Agradecimiento personal</option>
+                    <option value="inspiracion">Inspiración para mi propio trabajo</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="lexico">Tipo de Léxico:</label>
+                <select id="lexico">
+                    <option value="lector" selected>Lector común</option>
+                    <option value="estudiante">Estudiante</option>
+                    <option value="profesional">Adulto profesional</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="impacto">Cómo su obra te ha impactado:</label>
+                <textarea id="impacto" placeholder="Describe cómo sus libros han cambiado tu perspectiva..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="recomendacion">Recomendaciones o Sugerencias (Opcional):</label>
+                <textarea id="recomendacion" placeholder="¿Hay algo que le gustaría sugerirle?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="extensión">Extensión de la Carta:</label>
+                <select id="extensión">
+                    <option value="corta">Corta (1 cuartilla)</option>
+                    <option value="media" selected>Media (2 cuartillas)</option>
+                    <option value="larga">Larga (3 cuartillas)</option>
+                    <option value="muy-larga">Muy Larga (4 cuartillas)</option>
+                    <option value="extensa">Extensa (5 cuartillas)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="mensaje">Mensaje Personal (Opcional):</label>
+                <textarea id="mensaje" placeholder="Agrega un mensaje personalizado aquí..."></textarea>
+            </div>
+
+            <button onclick="generarCarta()">Generar Carta</button>
+        </div>
+
+        <!-- Vista Previa de la Carta -->
+        <div class="letter-section">
+            <h2>Vista Previa</h2>
+            <div class="letter-content empty" id="cartaGenerada" contenteditable="true">
+                Aquí aparecerá tu carta generada...
+            </div>
+            <div class="button-group">
+                <button class="btn-print" onclick="imprimirCarta()">🖨️ Imprimir</button>
+                <button class="btn-secondary" onclick="copiarCarta()">📋 Copiar</button>
+                <button class="btn-secondary" onclick="limpiarFormulario()">🔄 Limpiar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generarCarta() {
+            const nombreAutor = document.getElementById('nombreAutor').value || 'Estimado Autor';
+            const ciudad = document.getElementById('ciudad').value || 'la ciudad';
+            const tuNombre = document.getElementById('tuNombre').value || 'Un lector';
+            const profesion = document.getElementById('profesion').value || 'lector';
+            const libroCarta = document.getElementById('libroCarta').value || 'su obra';
+            const aspectoDestacado = document.getElementById('aspectoDestacado').value || 'la calidad de su escritura';
+            const motivo = document.getElementById('motivo').value || 'admiracion';
+            const impacto = document.getElementById('impacto').value || '';
+            const recomendacion = document.getElementById('recomendacion').value || '';
+            const extension = document.getElementById('extensión').value || 'media';
+            const mensaje = document.getElementById('mensaje').value;
+            const lexico = document.getElementById('lexico').value || 'lector';
+
+            const fecha = new Date().toLocaleDateString('es-ES', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            let parrafo1 = '';
+            let parrafo2 = '';
+            let parrafo3 = '';
+            let parrafo4 = '';
+            let parrafo5 = '';
+            let parrafo6 = '';
+            let parrafo7 = '';
+
+            // Párrafo 1: Introducción
+            if (motivo === 'admiracion') {
+                parrafo1 = `Deseo expresarle mi más sincera admiración por su extraordinaria obra literaria. A lo largo de los años, sus libros han sido una fuente constante de inspiración y enriquecimiento para mi vida. Cada página que he tenido el honor de leer me ha permitido descubrir nuevas perspectivas sobre la condición humana y los misterios de la existencia. En particular, "${libroCarta}" ha dejado una huella tan profunda en mi corazón que no puedo evitar dirigirme a usted con estas palabras.`;
+            } else if (motivo === 'recomendacion') {
+                parrafo1 = `Le escribo para recomendarle ampliamente la lectura de "${libroCarta}", una obra que considero verdaderamente excepcional. Como ${profesion}, he tenido la oportunidad de analizar y reflexionar sobre el trabajo de diversos autores, y puedo asegurarle que este libro destaca por su profundidad, originalidad y maestría narrativa. Estoy completamente convencido de que encontrará en estas páginas una experiencia literaria transformadora.`;
+            } else if (motivo === 'pregunta') {
+                parrafo1 = `Me dirijo a usted con profundo respeto y admiración para expresar mi fascinación por su obra y compartir algunas reflexiones que su escritura ha despertado en mí. Al leer "${libroCarta}", me encontré completamente cautivado por ${aspectoDestacado}. La maestría con la que ha tejido cada trama, desarrollado cada personaje y explorado cada emoción es verdaderamente incomparable.`;
+            } else if (motivo === 'impacto') {
+                parrafo1 = `Quería escribirle para contarle cómo su obra ha transformado profundamente mi perspectiva de la vida y mi comprensión del mundo. "${libroCarta}" llegó a mis manos en un momento crucial de mi existencia, y debo decirle con total honestidad que ha sido profundamente significativa. Como ${profesion}, encuentro en sus páginas una fuente inagotable de inspiración, reflexión y sabiduría que me ha acompañado en mi camino.`;
+            } else if (motivo === 'felicitacion') {
+                parrafo1 = `Le felicito sinceramente por su contribución excepcional a la literatura mundial. Su obra "${libroCarta}" es un verdadero testimonio de su talento incomparable y su dedicación al arte de contar historias. Como ${profesion}, he aprendido enormemente de su estilo inconfundible, su manera de capturar la esencia de la experiencia humana y su capacidad para transportar al lector a mundos tanto reales como imaginarios.`;
+            } else if (motivo === 'critica') {
+                parrafo1 = `Me dirijo a usted con el propósito de compartir una crítica constructiva sobre su obra "${libroCarta}". Como ${profesion} apasionado por la literatura, creo que es importante contribuir al diálogo literario con reflexiones honestas. Mi intención es enriquecer la comprensión de su trabajo y fomentar el crecimiento artístico.`;
+            } else if (motivo === 'colaboracion') {
+                parrafo1 = `Le escribo para proponerle una posible colaboración literaria o proyecto conjunto. Su obra "${libroCarta}" me ha inspirado profundamente y creo que podríamos crear algo extraordinario juntos. Como ${profesion}, tengo experiencia en diversos aspectos creativos y estoy convencido de que una alianza entre nosotros podría dar lugar a resultados innovadores.`;
+            } else if (motivo === 'agradecimiento') {
+                parrafo1 = `Quiero expresarle mi más sincero agradecimiento por el impacto que su obra "${libroCarta}" ha tenido en mi vida. Como ${profesion}, he encontrado en sus páginas no solo entretenimiento, sino también guía, consuelo y motivación. Su escritura ha sido un faro en momentos difíciles y una celebración en tiempos de alegría.`;
+            } else if (motivo === 'inspiracion') {
+                parrafo1 = `Su obra "${libroCarta}" ha sido una fuente inagotable de inspiración para mi propio trabajo creativo. Como ${profesion}, encuentro en sus páginas técnicas narrativas, perspectivas innovadoras y una profundidad emocional que me impulsa a mejorar constantemente. Quería compartir con usted cómo su legado literario continúa influyendo en nuevas generaciones de creadores.`;
+            } else {
+                parrafo1 = `Le escribo para expresar mis más profundos sentimientos respecto a su valiosa contribución a la literatura y la cultura mundial. "${libroCarta}" representa lo mejor de su extraordinaria obra y un ejemplo de la excelencia narrativa. Su escritura continúa siendo una fuente inagotable de inspiración, enriquecimiento y transformación personal para quienes tenemos el privilegio de leerla.`;
+            }
+
+            // Párrafo 2: Aspectos destacables
+            parrafo2 = `Lo que particularmente me destaca de su trabajo es ${aspectoDestacado}. Esta característica fundamental de su escritura demuestra una comprensión profunda de la naturaleza humana y una sensibilidad artística que trasciende lo ordinario. Su capacidad para capturar momentos insignificantes y transformarlos en revelaciones sobre la existencia es verdaderamente excepcional. Cada palabra parece estar cuidadosamente elegida, cada frase construida con una precisión que solo los grandes maestros de la literatura pueden lograr.`;
+
+            // Párrafo 3: Impacto personal (si se proporciona)
+            if (impacto) {
+                parrafo3 = `En lo personal, su obra me ha impactado de la siguiente manera: ${impacto}. Esta experiencia me ha permitido crecer como ser humano y como ${profesion}, ampliando mis horizontes y desafiando mis preconcepciones. Siento que he adquirido una nueva forma de ver el mundo y de entender las complejidades de las relaciones humanas gracias a la profundidad de su visión artística.`;
+            } else {
+                parrafo3 = `En lo personal, su obra ha dejado una marca indeleble en mi alma. He reflexionado largas noches sobre los temas que aborda, los personajes que crea y los dilemas que plantea. Su escritura me ha enseñado que la literatura es más que entretenimiento; es una herramienta poderosa para comprender quiénes somos y cuál es nuestro lugar en el universo. Como ${profesion}, he incorporado las lecciones de sus libros en mi vida diaria.`;
+            }
+
+            // Párrafo 4: Desarrollo adicional para cartas más largas
+            if (extension === 'media' || extension === 'larga' || extension === 'muy-larga' || extension === 'extensa') {
+                parrafo4 = `Quisiera también mencionar la forma en que sus personajes cobran vida en la página. No son simples figuras de papel, sino seres complejos, contradictorios y profundamente humanos. A través de sus ojos vemos reflejadas nuestras propias luchas, nuestras esperanzas y nuestros miedos. La manera en que desarrolla sus arcos narrativos y permite que los personajes evolucionen es ejemplo de un escritor que realmente entiende la psicología humana. Además, el contexto en el que sitúa sus historias añade capas de significado que perduran en la mente del lector mucho después de haber cerrado el libro.`;
+            }
+
+            // Párrafo 5: Recomendaciones y cierre (para cartas largas)
+            if (extension === 'larga' || extension === 'muy-larga' || extension === 'extensa') {
+                if (recomendacion) {
+                    parrafo5 = `Aunque soy completamente consciente de que mis opiniones son las de un simple lector, me atrevo a compartir lo siguiente: ${recomendacion}. Independientemente de sus decisiones futuras, quiero expresarle que su obra ya ha dejado un legado imperecedero. Las historias que ha creado vivirán en los corazones de sus lectores y continuarán inspirando a generaciones venideras. Su contribución a la literatura no puede ser medida únicamente en números de ventas o premios, sino en la transformación que provoca en cada persona que tiene la fortuna de leerla.`;
+                } else {
+                    parrafo5 = `He reflexionado profundamente sobre lo que sus obras significan para la literatura contemporánea. En un mundo donde a menudo prevalece lo superficial y lo comercial, sus libros son oasis de profundidad, autenticidad y belleza. Continuarán siendo referentes de la excelencia literaria para aquellos que buscan algo más que entretenimiento, sino transformación personal y comprensión más profunda de la existencia. Su legado trascenderá el tiempo y será recordado como uno de los grandes hitos de la literatura universal.`;
+                }
+            }
+
+            // Párrafo 6: Análisis literario adicional (para cartas muy largas)
+            if (extension === 'muy-larga' || extension === 'extensa') {
+                parrafo6 = `Desde una perspectiva literaria más técnica, me fascina cómo maneja los recursos estilísticos y narrativos. Su uso del lenguaje es preciso y evocador, creando atmósferas que transportan al lector a mundos completamente nuevos. La estructura de sus obras, aunque aparentemente simple, revela complejidades profundas al análisis detallado. Cada símbolo, cada metáfora, cada giro argumental contribuye al tapiz general de significado que construye con maestría artesanal.`;
+            }
+
+            // Párrafo 7: Reflexión final y proyección futura (para cartas extensas)
+            if (extension === 'extensa') {
+                parrafo7 = `Mirando hacia el futuro de la literatura, creo que sus obras servirán como puente entre las tradiciones clásicas y las innovaciones contemporáneas. Su capacidad para abordar temas universales con una voz única y contemporánea asegura que sus libros permanecerán relevantes en un mundo en constante cambio. Como ${profesion}, me siento privilegiado de vivir en una época donde puedo presenciar y aprender de su talento excepcional. Espero con ansias ver cómo continúa evolucionando su arte y contribuyendo al enriquecimiento cultural de nuestra sociedad.`;
+            }
+
+            let cuerpoCompleto = parrafo1 + '\n\n' + parrafo2 + '\n\n' + parrafo3;
+            if (parrafo4) cuerpoCompleto += '\n\n' + parrafo4;
+            if (parrafo5) cuerpoCompleto += '\n\n' + parrafo5;
+            if (parrafo6) cuerpoCompleto += '\n\n' + parrafo6;
+            if (parrafo7) cuerpoCompleto += '\n\n' + parrafo7;
+
+            // Ajustar léxico según selección
+            if (lexico === 'estudiante') {
+                cuerpoCompleto = ajustarLexicoEstudiante(cuerpoCompleto);
+            } else if (lexico === 'profesional') {
+                cuerpoCompleto = ajustarLexicoProfesional(cuerpoCompleto);
+            }
+            // 'lector' es el predeterminado, no necesita ajuste
+
+            let cartaCompleta = `${ciudad}, ${fecha}
+
+Estimado Sr./Sra. ${nombreAutor},
+
+${cuerpoCompleto}${mensaje ? '\n\n' + mensaje : ''}
+
+Reciba mis más sinceros y cordiales saludos, junto con mis votos más fervientes para que continúe regalándonos sus magníficas y transformadoras creaciones literarias. Espero poder contar con la oportunidad de leer más de su obra en el futuro.
+
+Atentamente,
+
+${tuNombre}
+${profesion}`;
+
+            const cartaDiv = document.getElementById('cartaGenerada');
+            cartaDiv.textContent = cartaCompleta;
+            cartaDiv.classList.remove('empty');
+        }
+
+        function ajustarLexicoEstudiante(texto) {
+            return texto
+                .replace(/extraordinaria/g, 'increíble')
+                .replace(/maestría/g, 'habilidad')
+                .replace(/transformadora/g, 'genial')
+                .replace(/profundo respeto/g, 'mucho respeto')
+                .replace(/comprensión profunda/g, 'buena comprensión')
+                .replace(/sensibilidad artística/g, 'talento artístico')
+                .replace(/transciende lo ordinario/g, 'es algo fuera de lo común')
+                .replace(/verdaderamente excepcional/g, 'realmente genial')
+                .replace(/fuente inagotable/g, 'montón de')
+                .replace(/legado imperecedero/g, 'obra que durará para siempre')
+                .replace(/excelencia narrativa/g, 'buena narrativa');
+        }
+
+        function ajustarLexicoProfesional(texto) {
+            return texto
+                .replace(/más sincera admiración/g, 'profunda admiración')
+                .replace(/fuente constante/g, 'constante fuente')
+                .replace(/honor de leer/g, 'privilegio de leer')
+                .replace(/huella tan profunda/g, 'huella indeleble')
+                .replace(/maestría narrativa/g, 'maestría literaria')
+                .replace(/transformadora/g, 'transformacional')
+                .replace(/profundo respeto/g, 'máximo respeto')
+                .replace(/comprensión profunda/g, 'profunda comprensión')
+                .replace(/sensibilidad artística/g, 'sensibilidad estética')
+                .replace(/transciende lo ordinario/g, 'supera lo convencional')
+                .replace(/fuente inagotable/g, 'fuente inexhaustible')
+                .replace(/legado imperecedero/g, 'legado perenne')
+                .replace(/excelencia narrativa/g, 'excelencia literaria');
+        }
+
+        function imprimirCarta() {
+            if (document.getElementById('cartaGenerada').classList.contains('empty')) {
+                alert('Por favor, genera una carta primero');
+                return;
+            }
+            window.print();
+        }
+
+        function copiarCarta() {
+            if (document.getElementById('cartaGenerada').classList.contains('empty')) {
+                alert('Por favor, genera una carta primero');
+                return;
+            }
+            const texto = document.getElementById('cartaGenerada').textContent;
+            navigator.clipboard.writeText(texto).then(() => {
+                alert('✓ Carta copiada al portapapeles');
+            });
+        }
+
+        function limpiarFormulario() {
+            document.querySelectorAll('input, textarea, select').forEach(el => {
+                el.value = '';
+            });
+            document.getElementById('extensión').value = 'media';
+            document.getElementById('lexico').value = 'lector';
+            document.getElementById('cartaGenerada').textContent = 'Aquí aparecerá tu carta generada...';
+            document.getElementById('cartaGenerada').classList.add('empty');
+        }
+
+        // Generar carta automáticamente al cambiar campos
+        document.querySelectorAll('input, textarea, select').forEach(el => {
+            el.addEventListener('change', generarCarta);
+        });
+    </script>
+</body>
+</html>
